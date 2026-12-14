@@ -84,3 +84,29 @@ test('invalid common menu fails', async () => {
     keyboardDefinitionV3ToVIADefinitionV3(invalidCommonMenuDefinition)
   ).toThrowErrorMatchingInlineSnapshot('[Error: Common menus not for found for: wt_rgb_backlight]');
 });
+
+test('preserves arbitrary icon names on top-level menus only', async () => {
+  const definition = JSON.parse(
+    await fs.promises.readFile('./test/data/v3_valid_definition.json', 'utf-8')
+  );
+  const control = {label: 'Enable', type: 'toggle', content: ['id_enable', 1, 1]};
+  const submenu = {label: 'General', content: [control]};
+  const menu = {label: 'Settings', content: [submenu]};
+  const convert = (entry: unknown) =>
+    keyboardDefinitionV3ToVIADefinitionV3({...definition, menus: [entry]});
+
+  for (const entry of [menu, {...menu, icon: 'future-icon'}]) {
+    const via = convert(entry);
+    expect(via.menus).toEqual([entry]);
+    expect(() => validateViaDefinitionV3(via)).not.toThrow();
+  }
+
+  for (const entry of [
+    {...menu, icon: 1},
+    {...menu, content: [{...submenu, icon: 'nested'}]},
+    {...menu, content: [{...submenu, content: [{...control, icon: 'nested'}]}]},
+  ]) {
+    expect(() => convert(entry)).toThrow();
+    expect(() => validateViaDefinitionV3({...convert(menu), menus: [entry]})).toThrow();
+  }
+});

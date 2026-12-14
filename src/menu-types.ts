@@ -103,5 +103,5 @@ export type VIASubmenuSlice<ExtraItem = never> = Group<
 >;
 export type VIASubmenu<ExtraItem = never> = Label &
   Group<VIAItem<ExtraItem> | VIAItemSlice<ExtraItem>>;
-export type VIAMenu<ExtraItem = never> = Label &
+export type VIAMenu<ExtraItem = never> = Label & {icon?: string} &
   Group<VIASubmenu<ExtraItem> | VIASubmenuSlice<ExtraItem>>;
